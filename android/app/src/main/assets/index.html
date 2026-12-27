@@ -397,8 +397,12 @@ body:has(#kx:not([hidden])){overflow:hidden;padding-bottom:0}
 #kx .login10 .err:empty{display:none}
 </style>
 <style>
-#kx-nav{display:none!important}body{padding-bottom:76px!important}#kx .wrap{padding-bottom:40px!important}
-#kx-back{position:fixed;left:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:62;background:#f2b824;color:#191200;font:800 14px Inter,system-ui,sans-serif;border-radius:30px;padding:11px 18px;box-shadow:0 6px 18px #0009}#kx-back[hidden]{display:none}
+#kx-dots{position:fixed;right:10px;top:calc(10px + env(safe-area-inset-top));z-index:63;width:40px;height:40px;border-radius:12px;background:#30333a;color:#fff;font-size:22px;line-height:1}#kx-dots[hidden],#kx-menu[hidden]{display:none}
+#kx-menu{position:fixed;inset:0;z-index:64}#kx-menu>div{position:absolute;right:10px;top:56px;background:#22242a;border:1px solid #3a3d45;border-radius:14px;padding:6px;min-width:210px;box-shadow:0 14px 34px #000c}
+#kx-menu button{display:block;width:100%;text-align:left;color:#f3f3f1;padding:11px 14px;border-radius:9px;font:600 14px Inter,system-ui,sans-serif}#kx-menu button:active{background:#33363d}
+#kx h1,#kx .top,#kx .hello11,#kx .sectionTop.title9{padding-right:48px}
+#kx .foot11{margin-top:34px;text-align:center;opacity:.75}#kx .foot11 p{font-size:11.5px;color:var(--km);margin-top:8px}
+#kx .mini-board{display:grid;grid-template-columns:repeat(8,1fr);max-width:240px;margin:0 auto;border-radius:6px;overflow:hidden}#kx .mini-board span{position:relative;aspect-ratio:1;background:#e8dcc0}#kx .mini-board span.d{background:#9a7b52}
 #kx button.hello11{width:100%;text-align:left}#kx .big11{padding:20px 14px}#kx .big11 b{font-size:18px}
 #kx .row11,#kx .item11{display:flex;align-items:center;gap:12px}#kx .row11 .grow small{display:block}#kx .go11{font-size:12px;color:var(--kg);white-space:nowrap}
 #kx .item11 .ico{margin:0}#kx .item11 small{display:block}#kx .fit11>b{font-size:17px}
@@ -2010,17 +2014,20 @@ addEventListener('hashchange',()=>{if(acct&&location.hash==='#/aberturas'){locat
 // ---------- 0.12: sem barra de abas, início enxuto, professor completo ----------
 const top11=(title,to)=>`<div class="top"><button data-a="tab:${to}" aria-label="Voltar">‹</button><b class="t">${title}</b></div>`;
 const big11=(act,ic,title,sub)=>`<button class="card item11 big11" data-a="${act}"><span class="ico">${strokeIcon(ic)}</span><span><b class="t">${title}</b><small>${sub}</small></span></button>`;
+const count11=n=>n.toLocaleString('pt-BR');
+const foot11=()=>{const d=window.KS_EMBED.data;return `<div class="foot11"><div class="mini-board">${['wR','wN','wB','wQ','wK','wB','wN','wR'].map((p,i)=>`<span class="${i%2?'d':''}"><i class="kpc kpc-${p}"></i></span>`).join('')}</div>
+  <p>${count11(d.puzzles.length)} táticas · ${count11(d.openings.length)} linhas de abertura · ${LESSONS11.length} aulas</p></div>`};
 VIEWS.home=function(){
   const p=D.profile,rating=p&&Object.entries(p.ratings||{}).find(([,v])=>v);
   paint(`<button class="hello11" data-a="tab:profile">${avatar(p?.photo,D.nick)}<span class="grow"><b>${esc(p?.nick||D.nick)}</b><small>${rating?esc(rating[0])+' '+esc(rating[1]):'Perfil'}</small></span></button>
     ${pending()}${big11('tab:coach','cap','Professor','Plano de aula, treinos e aberturas')}${big11('tab:analyse','search','Analisar','Suas partidas')}
-    ${D.games.length?'':'<button class="btn sec" data-a="nick">Importar partidas</button>'}`);
+    ${D.games.length?'':'<button class="btn sec" data-a="nick">Importar partidas</button>'}${foot11()}`);
 };
 let find11='';
-VIEWS.coach=VIEWS.train=function(){
+VIEWS.coach=function(){
   coach9();
   const wrap=$('.wrap',root),title=wrap.firstElementChild;
-  title.outerHTML=top11('Professor','home');
+  title.outerHTML='<h1>Professor</h1>';
   const r=report(),m=match11(),n=r.bad.length,used=new Set([m.w.lesson.id,m.b.lesson.id]);
   const group=(id,t,color)=>`<details id="${id}" class="card"><summary>${t}</summary>${LESSONS11.filter(l=>l.color===color&&!used.has(l.id)).map(l=>row11(l,'Estilo '+l.style)).join('')}</details>`;
   wrap.insertAdjacentHTML('beforeend',`<h2>Treinos</h2><div class="grid">${tile('app:taticas','target','Táticas','No seu nível')}${tile('mistakes','redo','Meus erros',n?n+' para rever':'Nenhum ainda')}${tile('app:estudo','flag','Finais','Mates e finais')}${tile('app:visao','eye','Visão','Coordenadas')}</div>
@@ -2028,19 +2035,19 @@ VIEWS.coach=VIEWS.train=function(){
     <details id="gs11" class="card"><summary>Procurar qualquer abertura</summary><input id="find11" placeholder="Ex.: Inglesa, Pirc, Viena" value="${esc(find11)}"><div id="found11"></div></details>`);
   const f=$('#find11');if(f){f.oninput=()=>search11(find11=f.value);if(find11)search11(find11)}
 };
-for(const [v,title] of [['analyse','Analisar'],['profile','Perfil']]){
-  const old=VIEWS[v];
-  VIEWS[v]=function(){
-    old();
-    const h=$('.wrap h1',root);if(h)h.outerHTML=top11(title,'home');
-  };
-}
-// voltar nas páginas internas do app (táticas, finais, tabuleiro livre)
-const back11=document.createElement('button');back11.id='kx-back';back11.textContent='‹ Voltar';
-back11.onclick=()=>show(location.hash==='#/analise'?'analyse':location.hash==='#/perfil'?'profile':'coach');
-const sync11=()=>{back11.hidden=!root.hidden||!acct};
-new MutationObserver(sync11).observe(root,{attributes:true,attributeFilter:['hidden']});
-document.body.append(back11);sync11();
+// 3 pontinhos no topo
+const dots11=document.createElement('button');dots11.id='kx-dots';dots11.setAttribute('aria-label','Menu');dots11.textContent='⋮';
+const menu11=document.createElement('div');menu11.id='kx-menu';menu11.hidden=true;
+menu11.innerHTML='<div>'+[['home','Início'],['coach','Professor'],['analyse','Analisar'],['app:taticas','Táticas'],['app:aberturas','Todas as aberturas'],['app:estudo','Finais'],['profile','Perfil']].map(([v,n])=>`<button data-go="${v}">${n}</button>`).join('')+'</div>';
+dots11.onclick=()=>{menu11.hidden=!menu11.hidden};
+menu11.onclick=e=>{
+  menu11.hidden=true;const v=e.target.dataset.go;if(!v)return;
+  if(v==='app:aberturas')show('coach');else if(v.startsWith('app:'))ACTIONS.app(v.slice(4));else show(v);
+  if(v==='app:aberturas'){const d=$('#gs11');if(d){d.open=true;d.scrollIntoView()}}
+};
+const sync11=()=>{dots11.hidden=root.hidden||!acct||document.body.classList.contains('kx-gate');if(dots11.hidden)menu11.hidden=true};
+new MutationObserver(sync11).observe(root,{attributes:true,childList:true,attributeFilter:['hidden']});
+document.body.append(dots11,menu11);sync11();
 // uma indicação só: o plano diário usa a mesma abertura que combina com o estilo
 trainLine9=(r,color)=>{const l=match11()[color].lesson;return {name:l.name,san:l.line.join(' ')}};
 repertoire=()=>'';

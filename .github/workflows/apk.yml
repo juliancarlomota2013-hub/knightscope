@@ -15,6 +15,11 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.10.2' }
+      - name: Manter a mesma assinatura entre versoes
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: knightscope-debug-keystore
       - name: Compilar
         id: build
         working-directory: android
@@ -28,7 +33,7 @@ jobs:
         run: |
           mkdir -p apk
           if [ -f android/app/build/outputs/apk/debug/app-debug.apk ]; then
-            cp android/app/build/outputs/apk/debug/app-debug.apk apk/KnightScope-0.12.apk
+            cp android/app/build/outputs/apk/debug/app-debug.apk apk/KnightScope-0.13.apk
           else
             tail -n 80 build.log > apk/erro.log
           fi
